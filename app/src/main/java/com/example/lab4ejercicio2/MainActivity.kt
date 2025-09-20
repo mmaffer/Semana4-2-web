@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
 fun PantallaContadores() {
     var contador1 by remember { mutableStateOf(0) }
     var contador2 by rememberSaveable { mutableStateOf(0) }
+    var bloqueado by rememberSaveable { mutableStateOf(true) }
 
     Column(
         modifier = Modifier
@@ -34,7 +35,7 @@ fun PantallaContadores() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Comparando estados", fontSize = 22.sp)
+        Text("Contador bloqueable", fontSize = 22.sp)
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -45,8 +46,12 @@ fun PantallaContadores() {
         ) {
             Text("Ephemeral (remember): $contador1", modifier = Modifier.weight(1f))
             Button(
-                onClick = { contador1++ },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3F51B5))
+                onClick = { if (!bloqueado) contador1++ },
+                enabled = !bloqueado,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF3F51B5),
+                    disabledContainerColor = Color.LightGray
+                )
             ) {
                 Text("+1")
             }
@@ -59,8 +64,12 @@ fun PantallaContadores() {
         ) {
             Text("Persistente (rememberSaveable): $contador2", modifier = Modifier.weight(1f))
             Button(
-                onClick = { contador2++ },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3F51B5))
+                onClick = { if (!bloqueado) contador2++ },
+                enabled = !bloqueado,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF3F51B5),
+                    disabledContainerColor = Color.LightGray
+                )
             ) {
                 Text("+1")
             }
@@ -68,11 +77,30 @@ fun PantallaContadores() {
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        // Botón central de bloqueo/desbloqueo
+        Button(
+            onClick = { bloqueado = !bloqueado },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF3F51B5)
+            )
+        ) {
+            Text(if (bloqueado) "Desbloquear" else "Bloquear")
+        }
+
+        if (bloqueado) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "Contador bloqueado",
+                color = Color.Red
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
         Text(
-            text = "Rota la pantalla y observa que el contador se reinicia",
+            text = "Rota la pantalla y observa cuál contador se reinicia",
             fontSize = 14.sp,
             color = Color.DarkGray
         )
     }
 }
-
